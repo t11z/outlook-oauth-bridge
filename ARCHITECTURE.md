@@ -20,7 +20,7 @@ src/
     ├── server.js   Router + static file serving (fixed 3-file allowlist)
     ├── session.js  HMAC-signed cookies (key derives from password hash), login throttling
     └── api.js      JSON endpoints + SSE
-public/         index.html, app.js, style.css — no framework, no bundler
+public/         index.html, app.js, style.css — no framework, no bundler; deepfield/ is an unchanged copy of a t11z/deepfield release (tokens.css, bundle.css, fonts), served through the same fixed allowlist
 test/
 ├── fake-graph.js          Mocks login.microsoftonline.com + graph.microsoft.com
 ├── mime.test.js           Unit tests for mime.js's pure functions

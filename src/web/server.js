@@ -10,12 +10,40 @@ import { handleApi } from './api.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../public/', import.meta.url));
 
-// Fixed allowlist — never resolve a request path into public/. There are
-// exactly three files; nothing here is user-influenced.
+// Deep Field design system: an unchanged copy of t11z/deepfield dist/ in
+// public/deepfield/. Listed by name like everything else here;
+// test/deepfield.test.js fails if this list and the directory diverge.
+export const DEEPFIELD_FILES = [
+    'tokens.css',
+    'bundle.css',
+    'version.json',
+    'fonts/OFL.txt',
+    'fonts/hanken-grotesk-latin-400-normal.woff2',
+    'fonts/hanken-grotesk-latin-500-normal.woff2',
+    'fonts/hanken-grotesk-latin-600-normal.woff2',
+    'fonts/ibm-plex-mono-latin-400-normal.woff2',
+    'fonts/ibm-plex-mono-latin-500-normal.woff2',
+    'fonts/sora-latin-200-normal.woff2',
+    'fonts/sora-latin-300-normal.woff2',
+    'fonts/sora-latin-400-normal.woff2',
+];
+
+const TYPES = {
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json',
+    '.txt': 'text/plain; charset=utf-8',
+    '.woff2': 'font/woff2',
+};
+
+// Fixed allowlist — never resolve a request path into public/. Every route
+// is spelled out here or in DEEPFIELD_FILES; nothing is user-influenced.
 const STATIC_ROUTES = {
     '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
     '/app.js': { file: 'app.js', type: 'application/javascript; charset=utf-8' },
     '/style.css': { file: 'style.css', type: 'text/css; charset=utf-8' },
+    ...Object.fromEntries(
+        DEEPFIELD_FILES.map((f) => [`/deepfield/${f}`, { file: `deepfield/${f}`, type: TYPES[path.extname(f)] }])
+    ),
 };
 
 let staticAssets = null; // route -> { content, type, etag } — loaded once; these files never change at runtime

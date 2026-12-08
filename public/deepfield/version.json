@@ -1,0 +1,15 @@
+{
+  "name": "@t11z/deepfield",
+  "version": "1.1.0",
+  "artifact": {
+    "slug": "ff62b38c-9897-4c70-a26c-2b44226905ca",
+    "url": "https://claude.ai/artifact/YY6RumDmZ3HrVP7NSbhoTo",
+    "version": "1796574463-9143",
+    "lastChange": {
+      "by": "Thomas Sprock",
+      "at": "2026-12-06T16:27:00Z",
+      "via": "Claude",
+      "note": "pulsar ist die Standardszene; die Szene läuft ohne React über standalone/scene.js (Klassen-API 1.1)."
+    }
+  }
+}

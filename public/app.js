@@ -63,11 +63,13 @@ function escapeHtml(s) {
 // ---------------------------------------------------------------------------
 
 function initTheme() {
+    // Deep Field draws dark unless data-theme says otherwise, so the OS
+    // preference is applied here when nothing was saved.
     const saved = localStorage.getItem('oob-theme');
-    if (saved) document.documentElement.setAttribute('data-theme', saved);
+    const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
     $('theme-toggle').addEventListener('click', () => {
-        const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
-        const current = document.documentElement.getAttribute('data-theme') || (prefersDark ? 'dark' : 'light');
+        const current = document.documentElement.getAttribute('data-theme');
         const next = current === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
         localStorage.setItem('oob-theme', next);
@@ -80,9 +82,15 @@ function initTheme() {
 
 function toast(message, { error = false } = {}) {
     const el = document.createElement('div');
-    el.className = 'toast' + (error ? ' toast--err' : '');
-    el.setAttribute('role', 'status');
-    el.textContent = message;
+    el.className = 'ts-toast ts-compact';
+    el.setAttribute('role', error ? 'alert' : 'status');
+    const dot = document.createElement('span');
+    dot.className = 'ts-status ' + (error ? 'ts-status--alert' : 'ts-status--ok');
+    dot.innerHTML = '<i class="ts-status__dot" aria-hidden="true"></i>';
+    const msg = document.createElement('span');
+    msg.className = 'ts-toast__msg';
+    msg.textContent = message;
+    el.append(dot, msg);
     $('toasts').appendChild(el);
     setTimeout(() => el.remove(), 4000);
 }
@@ -241,21 +249,21 @@ function renderBadges() {
     wrap.innerHTML = '';
     const oauth = dashboard.oauth;
 
-    let lampClass = '';
+    let lampClass = 'ts-status--neutral';
     let label = 'not connected';
     if (oauth.status === 'connected') {
-        lampClass = 'lamp--ok';
+        lampClass = 'ts-status--ok';
         label = oauth.account?.address || 'connected';
     } else if (oauth.status === 'needs_reauth') {
-        lampClass = 'lamp--err lamp--pulse';
+        lampClass = 'ts-status--alert';
         label = 'needs reconnect';
     } else if (oauth.status === 'connecting') {
-        lampClass = 'lamp--warn';
+        lampClass = 'ts-status--accent';
         label = 'connecting…';
     }
     const conn = document.createElement('span');
-    conn.className = 'readout';
-    conn.innerHTML = `<span class="lamp ${lampClass}"></span><span>${escapeHtml(label)}</span>`;
+    conn.className = `ts-status ${lampClass}`;
+    conn.innerHTML = `<i class="ts-status__dot" aria-hidden="true"></i>${escapeHtml(label)}`;
     wrap.appendChild(conn);
 
     const counters = dashboard.counters;
@@ -266,8 +274,8 @@ function renderBadges() {
 
     if (dashboard.queue.paused) {
         const paused = document.createElement('span');
-        paused.className = 'readout';
-        paused.innerHTML = '<span class="lamp lamp--warn lamp--pulse"></span><span>paused</span>';
+        paused.className = 'ts-status ts-status--alert';
+        paused.innerHTML = '<i class="ts-status__dot" aria-hidden="true"></i>paused';
         wrap.appendChild(paused);
     }
 }
@@ -351,7 +359,7 @@ function renderClientConfig() {
 }
 
 function renderSnippet() {
-    const active = document.querySelector('.segmented-btn.is-active')?.dataset.snippet || 'generic';
+    const active = document.querySelector('#snippet-tabs [aria-pressed="true"]')?.dataset.snippet || 'generic';
     const host = location.hostname;
     const port = dashboard.smtp.port;
     const user = dashboard.smtp.username;
@@ -385,12 +393,20 @@ function addSenderAddressRow(address, displayName) {
     const list = $('sender-address-list');
     const row = document.createElement('div');
     row.className = 'inline-form sender-address-row';
+    const field = (input) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'ts-input grow';
+        input.classList.add('ts-input__el');
+        wrap.appendChild(input);
+        return wrap;
+    };
 
     const addrInput = document.createElement('input');
     addrInput.type = 'email';
     addrInput.placeholder = 'alias@outlook.com';
     addrInput.value = address;
     addrInput.className = 'sender-address-input';
+    addrInput.setAttribute('aria-label', 'Sender address');
     addrInput.addEventListener('input', populateSenderSelects);
 
     const nameInput = document.createElement('input');
@@ -398,6 +414,7 @@ function addSenderAddressRow(address, displayName) {
     nameInput.placeholder = 'Display name (optional)';
     nameInput.value = displayName;
     nameInput.className = 'sender-address-name';
+    nameInput.setAttribute('aria-label', 'Display name');
 
     const removeBtn = actionButton(
         'trash',
@@ -409,7 +426,7 @@ function addSenderAddressRow(address, displayName) {
         true
     );
 
-    row.append(addrInput, nameInput, removeBtn);
+    row.append(field(addrInput), field(nameInput), removeBtn);
     list.appendChild(row);
 }
 
@@ -462,7 +479,7 @@ function populateSenderSelects() {
         if (Array.from(select.options).some((o) => o.value === previous)) select.value = previous;
     }
 
-    $('test-mail-from').closest('.field').hidden = options.length <= 1;
+    $('test-mail-from').closest('.ts-field').hidden = options.length <= 1;
     $('alias-probe').hidden = aliases.length === 0;
 }
 
@@ -501,10 +518,10 @@ function renderSettings() {
 const FEED_CAP = 200;
 
 function feedLampClass(type) {
-    if (type === 'sent' || type === 'alias-confirmed') return 'lamp--ok';
-    if (type === 'dead' || type === 'auth-failure') return 'lamp--err';
-    if (type === 'retry' || type === 'paused' || type === 'alias-degraded') return 'lamp--warn';
-    return '';
+    if (type === 'sent' || type === 'alias-confirmed') return 'ts-status--ok';
+    if (type === 'dead' || type === 'auth-failure') return 'ts-status--alert';
+    if (type === 'retry' || type === 'paused' || type === 'alias-degraded') return 'ts-status--accent';
+    return 'ts-status--neutral';
 }
 
 function feedLabel(event) {
@@ -554,7 +571,7 @@ function pushFeedRow(event) {
     const time = new Date(event.at).toLocaleTimeString();
     li.innerHTML =
         `<span class="feed-time mono">${time}</span>` +
-        `<span class="lamp ${feedLampClass(event.type)}"></span>` +
+        `<span class="ts-status ${feedLampClass(event.type)}"><i class="ts-status__dot" aria-hidden="true"></i></span>` +
         `<span class="feed-msg">${escapeHtml(feedMessage(event))}</span>` +
         `<span class="feed-status">${escapeHtml(feedLabel(event))}</span>`;
     li.addEventListener('click', () => {
@@ -594,7 +611,7 @@ async function refreshQueuePanel() {
 function actionButton(iconKey, label, onClick, danger = false) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'btn btn--ghost btn--icon small' + (danger ? ' btn--danger' : '');
+    b.className = 'ts-iconbtn' + (danger ? ' is-danger' : '');
     b.title = label;
     b.setAttribute('aria-label', label);
     b.innerHTML = ICON[iconKey];
@@ -605,7 +622,7 @@ function actionButton(iconKey, label, onClick, danger = false) {
 function downloadLink(href) {
     const a = document.createElement('a');
     a.href = href;
-    a.className = 'btn btn--ghost btn--icon small';
+    a.className = 'ts-iconbtn';
     a.title = 'Download .eml';
     a.setAttribute('aria-label', 'Download .eml');
     a.innerHTML = ICON.download;
@@ -621,13 +638,13 @@ function renderQueueTable(items) {
         const tdSubject = document.createElement('td');
         tdSubject.textContent = m.subject || '(no subject)';
         const tdAttempts = document.createElement('td');
-        tdAttempts.className = 'mono';
+        tdAttempts.className = 'ts-table__mono';
         tdAttempts.textContent = m.attempts;
         const tdNext = document.createElement('td');
-        tdNext.className = 'mono';
+        tdNext.className = 'ts-table__mono';
         tdNext.textContent = next;
         const tdActions = document.createElement('td');
-        tdActions.className = 'actions';
+        tdActions.className = 'actions ts-table__right';
         tdActions.append(
             actionButton('refresh', 'Retry now', () => queueAction(m.id, 'retry')),
             actionButton('trash', 'Discard', () => queueAction(m.id, 'discard'), true),
@@ -647,10 +664,10 @@ function renderDeadTable(items) {
         const tdSubject = document.createElement('td');
         tdSubject.textContent = m.subject || '(no subject)';
         const tdReason = document.createElement('td');
-        tdReason.className = 'text-muted';
+        tdReason.className = 'muted';
         tdReason.textContent = m.lastError?.message || '';
         const tdActions = document.createElement('td');
-        tdActions.className = 'actions';
+        tdActions.className = 'actions ts-table__right';
         tdActions.append(
             actionButton('refresh', 'Retry', () => queueAction(m.id, 'retry')),
             actionButton('trash', 'Discard', () => queueAction(m.id, 'discard'), true),
@@ -773,10 +790,10 @@ function wireForms() {
         });
     });
 
-    document.querySelectorAll('.segmented-btn').forEach((btn) => {
+    document.querySelectorAll('#snippet-tabs .ts-seg__opt').forEach((btn) => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.segmented-btn').forEach((b) => b.classList.remove('is-active'));
-            btn.classList.add('is-active');
+            document.querySelectorAll('#snippet-tabs .ts-seg__opt').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+            btn.setAttribute('aria-pressed', 'true');
             renderSnippet();
         });
     });

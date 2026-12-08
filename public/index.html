@@ -1,241 +1,243 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-tint="m" data-register="compact">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>outlook-oauth-bridge</title>
+<link rel="stylesheet" href="/deepfield/tokens.css" />
+<link rel="stylesheet" href="/deepfield/bundle.css" />
 <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
+<body class="ts-canvas">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark-small" viewBox="0 0 64 64"><path d="M32 32L32.0 31.9L31.8 31.5L31.7 30.9L31.7 30.0L31.7 28.8L31.9 27.5L32.3 26.0L32.9 24.5L33.8 22.8L34.9 21.2L36.2 19.7L37.8 18.3L39.6 17.2L41.6 16.3L43.6 15.7L45.7 15.4L47.7 15.5L49.7 15.9L51.5 16.6L53.1 17.7L54.4 19.0L55.4 20.6L56.0 22.3L56.3 24.2L56.1 26.1L55.6 28.0L54.7 29.8L53.5 31.5L52.0 32.9L50.3 34.2L48.4 35.1L46.4 35.8L44.3 36.2L42.3 36.4L40.3 36.3L38.5 35.9L36.9 35.5L35.5 34.9L34.3 34.2L33.4 33.5L32.7 32.9L32.3 32.4L32.1 32.1ZM32 32L31.9 31.9L31.7 31.6L31.3 31.1L30.6 30.5L29.7 29.8L28.5 29.1L27.1 28.5L25.5 28.1L23.7 27.7L21.7 27.6L19.7 27.8L17.6 28.2L15.6 28.9L13.7 29.8L12.0 31.1L10.5 32.5L9.3 34.2L8.4 36.0L7.9 37.9L7.7 39.8L8.0 41.7L8.6 43.4L9.6 45.0L10.9 46.3L12.5 47.4L14.3 48.1L16.3 48.5L18.3 48.6L20.4 48.3L22.4 47.7L24.4 46.8L26.2 45.7L27.8 44.3L29.1 42.8L30.2 41.2L31.1 39.5L31.7 38.0L32.1 36.5L32.3 35.2L32.3 34.0L32.3 33.1L32.2 32.5L32.0 32.1Z" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/><path d="M27.2 25.0L14.7 6.3A31 31 0 0 1 22.4 2.5L29.4 23.9A8.5 8.5 0 0 0 27.2 25.0ZM36.8 39.0L49.3 57.7A31 31 0 0 1 41.6 61.5L34.6 40.1A8.5 8.5 0 0 0 36.8 39.0Z"/><circle cx="32" cy="32" r="7"/>
+</symbol>
+</svg>
 
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 
 <!-- Login -->
 <section id="view-login" class="login-shell" hidden>
-  <form id="login-form" class="panel login-card" autocomplete="off">
-    <div class="login-brand">
-      <span class="icon-chip icon-chip--fixed"><svg viewBox="0 0 24 14" width="15" height="9" aria-hidden="true"><circle cx="3.5" cy="7" r="2.3" fill="currentColor"/><circle cx="20.5" cy="7" r="2.3" fill="currentColor"/><path d="M6 7h12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.6 2.2" stroke-linecap="round"/></svg></span>
-      <span>Outlook OAuth Bridge</span>
+  <form id="login-form" class="ts-panel login-card" autocomplete="off">
+    <header class="ts-panel__head">
+      <span class="ts-brand">
+        <svg class="ts-glyph" width="18" height="18" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><use href="#mark-small"/></svg>
+        outlook-oauth-bridge
+      </span>
+    </header>
+    <div class="ts-panel__body ts-stack">
+      <div class="ts-field">
+        <label class="ts-field__label" for="login-password">Password</label>
+        <div class="ts-input"><input class="ts-input__el" id="login-password" type="password" autocomplete="current-password" required aria-describedby="login-hint" /></div>
+        <div id="login-hint" class="ts-field__hint">Printed in the container logs on first run.</div>
+      </div>
+      <button type="submit" class="ts-btn ts-btn--primary ts-btn--block">Sign in</button>
+      <p id="login-error" class="ts-field__error" hidden></p>
     </div>
-    <p>Enter the password printed in the container logs on first run.</p>
-    <label class="field">
-      <span>Password</span>
-      <input id="login-password" type="password" autocomplete="current-password" required />
-    </label>
-    <button type="submit" class="btn btn--primary btn--block" style="margin-top: var(--sp-3)">Sign in</button>
-    <p id="login-error" class="field-error" hidden></p>
   </form>
 </section>
 
 <!-- App shell -->
 <div id="view-app" hidden>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <div class="brand">
-        <span class="icon-chip icon-chip--theme"><svg viewBox="0 0 24 14" width="15" height="9" aria-hidden="true"><circle cx="3.5" cy="7" r="2.3" fill="currentColor"/><circle cx="20.5" cy="7" r="2.3" fill="currentColor"/><path d="M6 7h12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.6 2.2" stroke-linecap="round"/></svg></span>
-        <span>Outlook OAuth Bridge</span>
-      </div>
-      <div class="statusline" id="statusline"></div>
-      <div class="topbar-actions">
-        <button id="theme-toggle" class="btn btn--ghost btn--icon" type="button" title="Toggle theme" aria-label="Toggle theme">
-          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4Z" fill="currentColor"/></svg>
-        </button>
-        <button id="logout-btn" class="btn btn--ghost" type="button">
-          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M8 17H4.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H8M13 14l4-4-4-4M17 10H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Sign out
-        </button>
-      </div>
+  <header class="ts-topbar topbar">
+    <span class="ts-brand">
+      <svg class="ts-glyph" width="18" height="18" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><use href="#mark-small"/></svg>
+      outlook-oauth-bridge
+    </span>
+    <div class="statusline" id="statusline"></div>
+    <div class="ts-topbar__end">
+      <button id="theme-toggle" class="ts-iconbtn" type="button" title="Toggle theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4Z" fill="currentColor"/></svg>
+      </button>
+      <button id="logout-btn" class="ts-btn ts-btn--ghost" type="button">Sign out</button>
     </div>
   </header>
 
-  <main class="wrap stack">
+  <main class="wrap main">
 
     <!-- Setup wizard -->
-    <section id="card-setup" class="panel" hidden>
-      <div class="eyebrow">Setup</div>
-      <h2 style="margin-bottom: var(--sp-3)">Connect your Outlook.com account</h2>
-      <ol class="steps">
-        <li>
-          <strong>Register an Azure app</strong> (one-time, free) at
-          <a href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a> &rarr; App registrations &rarr; New registration.
-          <ul class="checklist">
-            <li>Supported account types: <em>Personal Microsoft accounts only</em></li>
-            <li>Authentication &rarr; Advanced settings &rarr; <em>Allow public client flows</em> = Yes</li>
-            <li>No redirect URI needed &middot; no client secret needed</li>
-          </ul>
-        </li>
-        <li>
-          <strong>Paste the Application (client) ID</strong>
-          <form id="client-id-form" class="inline-form" style="margin-top: var(--sp-2)">
-            <input id="client-id-input" class="mono" type="text" placeholder="00000000-0000-0000-0000-000000000000" required />
-            <button type="submit" class="btn btn--primary">Save &amp; connect</button>
-          </form>
-        </li>
-      </ol>
-    </section>
-
-    <!-- Reconnect banner -->
-    <section id="card-reauth" class="panel panel--alert" hidden>
-      <div class="alert-row">
-        <div class="readout">
-          <span class="lamp lamp--err lamp--pulse"></span>
-          <div>
-            <strong>Reconnection needed</strong>
-            <p id="reauth-message" class="text-muted" style="margin: 0"></p>
-          </div>
-        </div>
-        <button id="reconnect-btn" class="btn btn--primary" type="button">Reconnect</button>
+    <section id="card-setup" class="ts-panel" hidden>
+      <header class="ts-panel__head"><h2 class="ts-panel__title">Connect your Outlook.com account</h2></header>
+      <div class="ts-panel__body">
+        <ol class="setup-steps">
+          <li>
+            <strong>Register an Azure app</strong> (one-time, free) at
+            <a class="ts-link" href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a> &rarr; App registrations &rarr; New registration.
+            <ul class="checklist">
+              <li>Supported account types: <em>Personal Microsoft accounts only</em></li>
+              <li>Authentication &rarr; Advanced settings &rarr; <em>Allow public client flows</em> = Yes</li>
+              <li>No redirect URI needed &middot; no client secret needed</li>
+            </ul>
+          </li>
+          <li>
+            <strong>Paste the Application (client) ID</strong>
+            <form id="client-id-form" class="inline-form">
+              <div class="ts-input grow"><input class="ts-input__el mono" id="client-id-input" type="text" placeholder="00000000-0000-0000-0000-000000000000" aria-label="Application (client) ID" required /></div>
+              <button type="submit" class="ts-btn ts-btn--primary">Save &amp; connect</button>
+            </form>
+          </li>
+        </ol>
       </div>
     </section>
 
+    <!-- Reconnect banner -->
+    <div id="card-reauth" class="ts-callout ts-callout--alert reauth" role="alert" hidden>
+      <span class="ts-callout__icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor"></circle></svg></span>
+      <span class="reauth-text"><b class="ts-callout__title">Reconnection needed.</b> <span id="reauth-message"></span></span>
+      <button id="reconnect-btn" class="ts-btn ts-btn--primary" type="button">Reconnect</button>
+    </div>
+
     <div class="grid-2">
       <!-- Connection / device code -->
-      <section id="card-connection" class="panel" hidden>
-        <div class="eyebrow">Connection</div>
-
-        <div id="connection-connected" hidden>
-          <div class="account-row">
-            <div class="avatar" id="account-avatar"></div>
-            <div>
-              <div id="account-name" class="account-name"></div>
-              <div id="account-address" class="account-address text-muted"></div>
+      <section id="card-connection" class="ts-panel" hidden>
+        <header class="ts-panel__head"><h2 class="ts-panel__title">Connection</h2></header>
+        <div class="ts-panel__body">
+          <div id="connection-connected" class="ts-stack" hidden>
+            <div class="account-row">
+              <span class="ts-avatar ts-avatar--lg" id="account-avatar" role="img" aria-label="Account"></span>
+              <div>
+                <div id="account-name" class="account-name"></div>
+                <div id="account-address" class="account-address"></div>
+              </div>
             </div>
+            <div class="ts-progress">
+              <div class="ts-progress__meta"><span>Access token</span><b id="token-life-label"></b></div>
+              <div class="ts-progress__track" role="progressbar" aria-label="Access token lifetime"><div id="token-life-fill" class="ts-progress__fill"></div></div>
+            </div>
+            <div><button id="disconnect-btn" class="ts-btn ts-btn--danger" type="button">Disconnect</button></div>
           </div>
-          <div class="token-life">
-            <div class="token-life-bar"><div id="token-life-fill" class="token-life-fill"></div></div>
-            <span id="token-life-label" class="token-life-label text-muted"></span>
-          </div>
-          <button id="disconnect-btn" class="btn btn--danger btn--ghost" type="button">Disconnect</button>
-        </div>
 
-        <div id="device-code-panel" class="terminal" hidden>
-          <p class="step-label">01 &middot; Open the sign-in page</p>
-          <a id="device-code-link" class="btn btn--accent" href="#" target="_blank" rel="noopener">
-            Open microsoft.com/link
-            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M8 5H4.5a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1H14a1 1 0 0 0 1-1V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 3h6v6M17 3l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-          <p class="step-label">02 &middot; Enter this code</p>
-          <div class="device-code-box">
-            <span id="device-code-value" class="mono">&nbsp;</span>
-            <button id="device-code-copy" class="btn btn--ghost btn--icon" type="button" title="Copy code" aria-label="Copy code">
-              <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 13V5a1 1 0 0 1 1-1h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            </button>
+          <div id="device-code-panel" class="device-code ts-stack" hidden>
+            <div class="ts-label">01 &middot; Open the sign-in page</div>
+            <div>
+              <a id="device-code-link" class="ts-btn ts-btn--primary" href="#" target="_blank" rel="noopener">Open microsoft.com/link ↗</a>
+            </div>
+            <div class="ts-label">02 &middot; Enter this code</div>
+            <div class="device-code-box">
+              <span id="device-code-value" class="mono">&nbsp;</span>
+              <button id="device-code-copy" class="ts-iconbtn" type="button" title="Copy code" aria-label="Copy code"></button>
+            </div>
+            <div class="waiting">
+              <span class="ts-spinner" role="status" aria-label="Waiting for sign-in"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-opacity=".3"></circle><circle cx="8" cy="1.5" r="1.5" fill="currentColor"></circle></svg></span>
+              <span>Waiting for sign-in &middot; code expires in <span id="device-code-countdown" class="mono">15:00</span></span>
+            </div>
+            <p class="muted small">Microsoft asks you to sign in again on that page even if you're already signed in elsewhere &mdash; expected for personal accounts.</p>
+            <div><button id="device-code-cancel" class="ts-btn" type="button">Cancel</button></div>
           </div>
-          <div class="indeterminate-bar"><div></div></div>
-          <p class="text-muted small" style="margin: 0">Waiting for sign-in &middot; code expires in <span id="device-code-countdown" class="mono">15:00</span></p>
-          <p class="text-muted small" style="margin: 0">Microsoft asks you to sign in again on that page even if you're already signed in elsewhere &mdash; expected for personal accounts.</p>
-          <button id="device-code-cancel" class="btn btn--outline" type="button">Cancel</button>
         </div>
       </section>
 
       <!-- Client configuration -->
-      <section id="card-client-config" class="panel" hidden>
-        <div class="eyebrow">SMTP client</div>
-        <div class="grid-auto">
-          <label class="field">
-            <span>Host</span>
-            <div class="copy-row"><input id="cfg-host" type="text" readonly /><button class="btn btn--ghost btn--icon copy-btn" data-copy-target="cfg-host" type="button" aria-label="Copy host"></button></div>
-          </label>
-          <label class="field">
-            <span>Port</span>
-            <div class="copy-row"><input id="cfg-port" type="text" readonly /><button class="btn btn--ghost btn--icon copy-btn" data-copy-target="cfg-port" type="button" aria-label="Copy port"></button></div>
-          </label>
-          <label class="field">
-            <span>Username</span>
-            <div class="copy-row"><input id="cfg-user" type="text" readonly /><button class="btn btn--ghost btn--icon copy-btn" data-copy-target="cfg-user" type="button" aria-label="Copy username"></button></div>
-          </label>
-          <label class="field">
-            <span>Password</span>
-            <div class="copy-row">
-              <input id="cfg-pass" type="password" readonly />
-              <button id="cfg-pass-reveal" class="btn btn--ghost btn--icon" type="button" title="Show/hide" aria-label="Show or hide password"></button>
-              <button class="btn btn--ghost btn--icon copy-btn" data-copy-target="cfg-pass" type="button" aria-label="Copy password"></button>
+      <section id="card-client-config" class="ts-panel" hidden>
+        <header class="ts-panel__head"><h2 class="ts-panel__title">SMTP client</h2></header>
+        <div class="ts-panel__body ts-stack">
+          <div class="grid-auto">
+            <div class="ts-field">
+              <label class="ts-field__label" for="cfg-host">Host</label>
+              <div class="ts-input"><input class="ts-input__el mono" id="cfg-host" type="text" readonly /><span class="ts-input__affix"><button class="ts-iconbtn copy-btn" data-copy-target="cfg-host" type="button" aria-label="Copy host"></button></span></div>
             </div>
-          </label>
-        </div>
-        <div class="row-between">
-          <button id="smtp-regen-btn" class="btn btn--ghost" type="button">Regenerate SMTP password</button>
-        </div>
-
-        <div class="snippet-picker" style="margin-top: var(--sp-4)">
-          <div class="segmented" id="snippet-tabs">
-            <button class="segmented-btn is-active" data-snippet="generic" type="button">Generic</button>
-            <button class="segmented-btn" data-snippet="python" type="button">Python</button>
+            <div class="ts-field">
+              <label class="ts-field__label" for="cfg-port">Port</label>
+              <div class="ts-input"><input class="ts-input__el mono" id="cfg-port" type="text" readonly /><span class="ts-input__affix"><button class="ts-iconbtn copy-btn" data-copy-target="cfg-port" type="button" aria-label="Copy port"></button></span></div>
+            </div>
+            <div class="ts-field">
+              <label class="ts-field__label" for="cfg-user">Username</label>
+              <div class="ts-input"><input class="ts-input__el mono" id="cfg-user" type="text" readonly /><span class="ts-input__affix"><button class="ts-iconbtn copy-btn" data-copy-target="cfg-user" type="button" aria-label="Copy username"></button></span></div>
+            </div>
+            <div class="ts-field">
+              <label class="ts-field__label" for="cfg-pass">Password</label>
+              <div class="ts-input"><input class="ts-input__el mono" id="cfg-pass" type="password" readonly /><span class="ts-input__affix"><button id="cfg-pass-reveal" class="ts-iconbtn" type="button" title="Show/hide" aria-label="Show or hide password"></button><button class="ts-iconbtn copy-btn" data-copy-target="cfg-pass" type="button" aria-label="Copy password"></button></span></div>
+            </div>
           </div>
-          <pre id="snippet-output" class="snippet"></pre>
+          <div><button id="smtp-regen-btn" class="ts-btn" type="button">Regenerate SMTP password</button></div>
+
+          <div class="ts-code snippet-picker">
+            <div class="ts-code__head">
+              <div class="ts-seg" id="snippet-tabs" role="group" aria-label="Snippet">
+                <button class="ts-seg__opt" data-snippet="generic" type="button" aria-pressed="true">Generic</button>
+                <button class="ts-seg__opt" data-snippet="python" type="button" aria-pressed="false">Python</button>
+              </div>
+            </div>
+            <pre id="snippet-output"></pre>
+          </div>
         </div>
       </section>
     </div>
 
     <!-- Test mail -->
-    <section id="card-test-mail" class="panel" hidden>
-      <div class="eyebrow">Test</div>
-      <form id="test-mail-form" class="inline-form">
-        <label class="field" style="min-width: 180px">
-          <span>Send as</span>
-          <select id="test-mail-from"></select>
-        </label>
-        <label class="field" style="flex: 1; min-width: 220px">
-          <span>Send a test mail to</span>
-          <input id="test-mail-to" type="email" placeholder="you@example.com" required />
-        </label>
-        <button type="submit" class="btn btn--primary">Send</button>
-      </form>
-      <p id="test-mail-result" class="text-muted small" style="margin-top: var(--sp-2)"></p>
-
-      <div id="alias-probe" class="stack" style="gap: var(--sp-2); margin-top: var(--sp-3)" hidden>
-        <hr class="divider" />
-        <h3 style="margin: 0">Verify an alias</h3>
-        <p class="text-muted small" style="margin: 0">
-          Sends a real message from the selected alias, bypassing the queue, so you can check what the recipient's inbox actually shows. The bridge can't read that inbox itself &mdash; it can only ask you.
-        </p>
-        <form id="alias-probe-form" class="inline-form">
-          <label class="field" style="min-width: 180px">
-            <span>Alias</span>
-            <select id="alias-probe-address"></select>
-          </label>
-          <label class="field" style="flex: 1; min-width: 220px">
-            <span>Send probe to</span>
-            <input id="alias-probe-to" type="email" placeholder="you@example.com" required />
-          </label>
-          <button type="submit" class="btn btn--outline">Probe</button>
+    <section id="card-test-mail" class="ts-panel" hidden>
+      <header class="ts-panel__head"><h2 class="ts-panel__title">Test</h2></header>
+      <div class="ts-panel__body ts-stack">
+        <form id="test-mail-form" class="inline-form">
+          <div class="ts-field" style="min-width: 200px">
+            <label class="ts-field__label" for="test-mail-from">Send as</label>
+            <div class="ts-input ts-select"><select class="ts-input__el" id="test-mail-from"></select><span class="ts-input__affix" aria-hidden="true"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+          </div>
+          <div class="ts-field grow">
+            <label class="ts-field__label" for="test-mail-to">Send a test mail to</label>
+            <div class="ts-input"><input class="ts-input__el" id="test-mail-to" type="email" placeholder="you@example.com" required /></div>
+          </div>
+          <button type="submit" class="ts-btn ts-btn--primary">Send</button>
         </form>
-        <p id="alias-probe-result" class="text-muted small" style="margin: 0"></p>
-        <div id="alias-probe-verify" class="row-between" hidden>
-          <span>What did the From line say in that inbox?</span>
-          <span>
-            <button id="alias-verify-yes" type="button" class="btn btn--ghost small">The alias</button>
-            <button id="alias-verify-no" type="button" class="btn btn--ghost small">The primary address</button>
-          </span>
+        <p id="test-mail-result" class="muted small"></p>
+
+        <div id="alias-probe" class="ts-stack" hidden>
+          <hr class="divider" />
+          <h3 class="subhead">Verify an alias</h3>
+          <p class="muted small">
+            Sends a real message from the selected alias, bypassing the queue, so you can check what the recipient's inbox actually shows. The bridge can't read that inbox itself &mdash; it can only ask you.
+          </p>
+          <form id="alias-probe-form" class="inline-form">
+            <div class="ts-field" style="min-width: 200px">
+              <label class="ts-field__label" for="alias-probe-address">Alias</label>
+              <div class="ts-input ts-select"><select class="ts-input__el" id="alias-probe-address"></select><span class="ts-input__affix" aria-hidden="true"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+            </div>
+            <div class="ts-field grow">
+              <label class="ts-field__label" for="alias-probe-to">Send probe to</label>
+              <div class="ts-input"><input class="ts-input__el" id="alias-probe-to" type="email" placeholder="you@example.com" required /></div>
+            </div>
+            <button type="submit" class="ts-btn">Probe</button>
+          </form>
+          <p id="alias-probe-result" class="muted small"></p>
+          <div id="alias-probe-verify" class="row-between" hidden>
+            <span>What did the From line say in that inbox?</span>
+            <span class="ts-row">
+              <button id="alias-verify-yes" type="button" class="ts-btn">The alias</button>
+              <button id="alias-verify-no" type="button" class="ts-btn">The primary address</button>
+            </span>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Live feed -->
-    <section id="card-feed" class="panel">
-      <div class="eyebrow">Activity</div>
-      <ol id="feed-list" class="feed" aria-live="polite"></ol>
-      <p id="feed-empty" class="feed-empty">No activity yet.</p>
+    <section id="card-feed" class="ts-panel ts-panel--flush">
+      <header class="ts-panel__head"><h2 class="ts-panel__title">Activity</h2></header>
+      <div class="ts-panel__body">
+        <ol id="feed-list" class="feed" aria-live="polite"></ol>
+        <p id="feed-empty" class="feed-empty">No activity yet.</p>
+      </div>
     </section>
 
     <div class="grid-2">
       <!-- Queue -->
-      <section id="card-queue" class="panel" hidden>
-        <div class="eyebrow">Queue</div>
-        <div class="table-scroll">
-          <table class="table" id="queue-table">
-            <thead><tr><th>Subject</th><th>Attempts</th><th>Next</th><th></th></tr></thead>
+      <section id="card-queue" class="ts-panel ts-panel--flush" hidden>
+        <header class="ts-panel__head"><h2 class="ts-panel__title">Queue</h2></header>
+        <div class="ts-panel__body table-scroll">
+          <table class="ts-table" id="queue-table">
+            <thead><tr><th scope="col">Subject</th><th scope="col">Attempts</th><th scope="col">Next</th><th scope="col"><span class="ts-sr">Actions</span></th></tr></thead>
             <tbody id="queue-tbody"></tbody>
           </table>
         </div>
       </section>
 
       <!-- Dead letters -->
-      <section id="card-dead" class="panel" hidden>
-        <div class="eyebrow">Dead letters</div>
-        <div class="table-scroll">
-          <table class="table" id="dead-table">
-            <thead><tr><th>Subject</th><th>Reason</th><th></th></tr></thead>
+      <section id="card-dead" class="ts-panel ts-panel--flush" hidden>
+        <header class="ts-panel__head"><h2 class="ts-panel__title">Dead letters</h2></header>
+        <div class="ts-panel__body table-scroll">
+          <table class="ts-table" id="dead-table">
+            <thead><tr><th scope="col">Subject</th><th scope="col">Reason</th><th scope="col"><span class="ts-sr">Actions</span></th></tr></thead>
             <tbody id="dead-tbody"></tbody>
           </table>
         </div>
@@ -243,71 +245,71 @@
     </div>
 
     <!-- Settings -->
-    <section id="card-settings" class="panel">
-      <div class="eyebrow">Settings</div>
-      <form id="settings-form" class="stack" style="padding: 0; gap: var(--sp-3)">
-        <div class="stack" style="gap: var(--sp-2)">
-          <h3 style="margin: 0">Sender addresses</h3>
-          <p class="text-muted small" style="margin: 0">
-            Each address must first be enabled in Outlook on the web under Settings &rarr; Mail &rarr; Compose and reply &rarr; "Addresses to send from". Adding it here only tells the bridge it's allowed to use it &mdash; it doesn't grant anything on Microsoft's side.
+    <section id="card-settings" class="ts-panel">
+      <header class="ts-panel__head"><h2 class="ts-panel__title">Settings</h2></header>
+      <div class="ts-panel__body">
+        <form id="settings-form" class="ts-stack">
+          <div class="ts-stack tight">
+            <h3 class="subhead">Sender addresses</h3>
+            <p class="muted small">
+              Each address must first be enabled in Outlook on the web under Settings &rarr; Mail &rarr; Compose and reply &rarr; "Addresses to send from". Adding it here only tells the bridge it's allowed to use it &mdash; it doesn't grant anything on Microsoft's side.
+            </p>
+            <div id="sender-address-list" class="ts-stack tight"></div>
+            <div><button id="sender-address-add" type="button" class="ts-btn ts-btn--ghost">Add address</button></div>
+            <div class="ts-field">
+              <label class="ts-field__label" for="setting-defaultSender">Default sender</label>
+              <div class="ts-input ts-select"><select class="ts-input__el" id="setting-defaultSender"></select><span class="ts-input__affix" aria-hidden="true"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="ts-stack tight">
+            <label class="ts-switch"><input id="setting-fromRewrite" type="checkbox" role="switch" /><span class="ts-switch__track"></span>Rewrite From to an address this account can send as</label>
+            <label class="ts-switch"><input id="setting-aliasForceFrom" type="checkbox" role="switch" /><span class="ts-switch__track"></span>Try to force From to the alias on Microsoft's side (experimental &mdash; requires reconnecting, grants read access to the mailbox)</label>
+            <p id="alias-reconnect-hint" class="muted small" hidden>
+              Reconnect (Connection panel above) to grant the extra permission this needs &mdash; it won't take effect until then.
+            </p>
+            <label class="ts-switch"><input id="setting-requireTls" type="checkbox" role="switch" /><span class="ts-switch__track"></span>Require TLS (STARTTLS) for SMTP &mdash; takes effect after restart</label>
+          </div>
+
+          <div class="ts-field">
+            <label class="ts-field__label" for="setting-smtpPort">SMTP listen port &mdash; takes effect after restart</label>
+            <div class="ts-input ts-select"><select class="ts-input__el" id="setting-smtpPort" aria-describedby="smtp-port-hint">
+              <option value="2525">2525 (default)</option>
+              <option value="587">587 (Submission &mdash; needs root or a capability grant in Docker)</option>
+            </select><span class="ts-input__affix" aria-hidden="true"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+            <div id="smtp-port-hint" class="ts-field__hint">If you're running in Docker, also update the port mapping in <code class="ts-icode">docker-compose.yml</code> to match &mdash; see the README's "Privileged ports" section.</div>
+          </div>
+          <div class="grid-auto">
+            <div class="ts-field"><label class="ts-field__label" for="setting-rateLimitPerMin">Rate limit / minute</label><div class="ts-input"><input class="ts-input__el mono" id="setting-rateLimitPerMin" type="number" min="1" /></div></div>
+            <div class="ts-field"><label class="ts-field__label" for="setting-rateLimitPerDay">Rate limit / day</label><div class="ts-input"><input class="ts-input__el mono" id="setting-rateLimitPerDay" type="number" min="1" /></div></div>
+            <div class="ts-field"><label class="ts-field__label" for="setting-maxQueueDepth">Max queue depth</label><div class="ts-input"><input class="ts-input__el mono" id="setting-maxQueueDepth" type="number" min="1" /></div></div>
+            <div class="ts-field"><label class="ts-field__label" for="setting-queueMaxAgeHours">Queue max age (hours)</label><div class="ts-input"><input class="ts-input__el mono" id="setting-queueMaxAgeHours" type="number" min="1" /></div></div>
+          </div>
+          <div><button type="submit" class="ts-btn ts-btn--primary">Save settings</button></div>
+        </form>
+
+        <hr class="divider" />
+
+        <div class="row-between">
+          <p class="muted small" style="max-width: 60ch">
+            Restarting applies changes that need it (SMTP port, Require TLS). Only actually restarts if this is running under something that restarts it automatically &mdash; Docker's <code class="ts-icode">restart: unless-stopped</code>, systemd, etc. &mdash; otherwise it just stops.
           </p>
-          <div id="sender-address-list" class="stack" style="gap: var(--sp-2)"></div>
-          <button id="sender-address-add" type="button" class="btn btn--ghost" style="align-self: flex-start">Add address</button>
-          <label class="field">
-            <span>Default sender</span>
-            <select id="setting-defaultSender"></select>
-          </label>
+          <button id="restart-btn" class="ts-btn" type="button">Restart bridge</button>
         </div>
 
-        <label class="switch-row">
-          <span>Rewrite From to an address this account can send as</span>
-          <input id="setting-fromRewrite" type="checkbox" />
-        </label>
-        <label class="switch-row">
-          <span>Try to force From to the alias on Microsoft's side (experimental &mdash; requires reconnecting, grants read access to the mailbox)</span>
-          <input id="setting-aliasForceFrom" type="checkbox" />
-        </label>
-        <p id="alias-reconnect-hint" class="text-muted small" style="margin: 0" hidden>
-          Reconnect (Connection panel above) to grant the extra permission this needs &mdash; it won't take effect until then.
-        </p>
-        <label class="switch-row">
-          <span>Require TLS (STARTTLS) for SMTP &mdash; takes effect after restart</span>
-          <input id="setting-requireTls" type="checkbox" />
-        </label>
-        <label class="field">
-          <span>SMTP listen port &mdash; takes effect after restart</span>
-          <select id="setting-smtpPort">
-            <option value="2525">2525 (default)</option>
-            <option value="587">587 (Submission &mdash; needs root or a capability grant in Docker)</option>
-          </select>
-        </label>
-        <p class="text-muted small" style="margin: 0">
-          If you're running in Docker, also update the port mapping in <code>docker-compose.yml</code> to match &mdash; see the README's "Privileged ports" section.
-        </p>
-        <div class="grid-auto">
-          <label class="field"><span>Rate limit / minute</span><input id="setting-rateLimitPerMin" type="number" min="1" /></label>
-          <label class="field"><span>Rate limit / day</span><input id="setting-rateLimitPerDay" type="number" min="1" /></label>
-          <label class="field"><span>Max queue depth</span><input id="setting-maxQueueDepth" type="number" min="1" /></label>
-          <label class="field"><span>Queue max age (hours)</span><input id="setting-queueMaxAgeHours" type="number" min="1" /></label>
-        </div>
-        <button type="submit" class="btn btn--primary" style="align-self: flex-start">Save settings</button>
-      </form>
+        <hr class="divider" />
 
-      <div class="row-between">
-        <p class="text-muted small" style="margin: 0; max-width: 48ch">
-          Restarting applies changes that need it (SMTP port, Require TLS). Only actually restarts if this is running under something that restarts it automatically &mdash; Docker's <code>restart: unless-stopped</code>, systemd, etc. &mdash; otherwise it just stops.
-        </p>
-        <button id="restart-btn" class="btn btn--ghost" type="button">Restart bridge</button>
+        <form id="password-form" class="ts-stack">
+          <h3 class="subhead">Change web GUI password</h3>
+          <div class="grid-auto">
+            <div class="ts-field"><label class="ts-field__label" for="pw-current">Current password</label><div class="ts-input"><input class="ts-input__el" id="pw-current" type="password" required /></div></div>
+            <div class="ts-field"><label class="ts-field__label" for="pw-next">New password (min. 12 characters)</label><div class="ts-input"><input class="ts-input__el" id="pw-next" type="password" minlength="12" required /></div></div>
+          </div>
+          <div><button type="submit" class="ts-btn ts-btn--primary">Change password</button></div>
+        </form>
       </div>
-
-      <hr class="divider" />
-
-      <form id="password-form" class="stack" style="padding: 0; gap: var(--sp-3)">
-        <h3>Change web GUI password</h3>
-        <label class="field"><span>Current password</span><input id="pw-current" type="password" required /></label>
-        <label class="field"><span>New password (min. 12 characters)</span><input id="pw-next" type="password" minlength="12" required /></label>
-        <button type="submit" class="btn btn--primary" style="align-self: flex-start">Change password</button>
-      </form>
     </section>
 
   </main>
