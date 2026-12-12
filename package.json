@@ -1,6 +1,6 @@
 {
   "name": "outlook-oauth-bridge",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "SMTP-to-Outlook.com bridge via Microsoft Graph OAuth device code flow",
